@@ -1,26 +1,172 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: dark;
+  --background: #050611;
+  --foreground: #ffffff;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
+  margin: 0;
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+}
+
+::selection {
+  background: #7c3aed;
+  color: white;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+html,
+body {
+  margin: 0;
+  width: 100%;
+  min-height: 100%;
+  overflow-x: hidden;
+}
+
+.techverse-player {
+  height: 100dvh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.techverse-header {
+  flex-shrink: 0;
+}
+
+.techverse-stage {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+}
+
+.techverse-stage::-webkit-scrollbar {
+  display: none;
+}
+
+.techverse-controls {
+  flex-shrink: 0;
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
+
+@media (max-width: 767px) {
+  .techverse-stage h1 {
+    font-size: clamp(24px, 7vw, 36px);
+    line-height: 1.15;
+  }
+
+  .techverse-stage h2 {
+    font-size: clamp(22px, 6vw, 32px);
+  }
+
+  .techverse-stage {
+    padding: 12px 16px;
+  }
+
+  .techverse-stage canvas {
+    max-width: 100%;
+  }
+}
+.techverse-player {
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.techverse-header {
+  flex-shrink: 0;
+  padding-top: max(12px, env(safe-area-inset-top));
+}
+
+.techverse-stage {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 16px;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.techverse-chapter {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.techverse-controls {
+  flex-shrink: 0;
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
+
+@media (max-width: 767px) {
+  .techverse-stage {
+    padding: 8px 12px;
+  }
+
+  .techverse-chapter {
+    justify-content: flex-start;
+  }
+
+  .techverse-stage h1 {
+    font-size: clamp(20px, 6vw, 28px);
+    line-height: 1.15;
+  }
+
+  .techverse-stage h2 {
+    font-size: clamp(18px, 5vw, 26px);
+  }
+
+  .techverse-chapter .mt-10,
+  .techverse-chapter .mt-8 {
+    margin-top: 12px;
+  }
+
+  .techverse-chapter .mb-10,
+  .techverse-chapter .mb-8 {
+    margin-bottom: 12px;
+  }
+
+  .techverse-chapter .h-100,
+  .techverse-chapter .h-125 {
+    height: 220px;
+  }
+
+  .techverse-chapter .h-72 {
+    height: 180px;
+  }
+
+  .techverse-chapter .min-h-72 {
+    min-height: 160px;
+  }
+
+  .techverse-controls button {
+    min-width: 36px;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
 }

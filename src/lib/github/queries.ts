@@ -1,4 +1,3 @@
-
 export const GET_DEVELOPER_PROFILE = `
   query DeveloperProfile(
     $username: String!
@@ -6,6 +5,7 @@ export const GET_DEVELOPER_PROFILE = `
     $to: DateTime!
   ) {
     user(login: $username) {
+      databaseId
       login
       name
       avatarUrl

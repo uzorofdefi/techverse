@@ -1,3 +1,9 @@
+import { checkRateLimit } from "@/lib/database/rate-limit";
+import { getVisitorIdentifier } from "@/lib/database/visitor";
+import {
+  saveDeveloper,
+  type GitHubDeveloper,
+} from "@/lib/database/developers";
 
 import { NextRequest, NextResponse } from "next/server";
 import { githubGraphQL } from "@/lib/github/client";
@@ -41,10 +47,27 @@ export async function GET(request: NextRequest) {
     year === currentYear
       ? new Date().toISOString()
       : `${year}-12-31T23:59:59Z`;
+const allowed = await checkRateLimit(
+  "github",
+  getVisitorIdentifier(request),
+  15,
+  60
+);
 
+if (!allowed) {
+  return NextResponse.json(
+    { error: "Too many requests. Please try again shortly." },
+    {
+      status: 429,
+      headers: { "Retry-After": "60" },
+    }
+  );
+}
   try {
     const data = await githubGraphQL<{
-      user: Record<string, unknown> | null;
+    user: (GitHubDeveloper & {
+  contributionsCollection: GitHubContributions;
+}) | null;
     }>(GET_DEVELOPER_PROFILE, {
       username,
       from,
@@ -58,14 +81,28 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    return NextResponse.json({
-      success: true,
-      year,
-      from,
-      to,
-      coverage: "Publicly accessible GitHub activity",
-      developer: data.user,
-    });
+   const savedDeveloper = await saveDeveloper(data.user);
+
+const savedStats = await saveDeveloperStats(
+  String(savedDeveloper.id),
+  year,
+  data.user.contributionsCollection
+);
+
+return NextResponse.json({
+  success: true,
+  year,
+  from,
+  to,
+  coverage: "Publicly accessible GitHub activity",
+  developer: data.user,
+  database: {
+    saved: true,
+    developerId: savedDeveloper.id,
+    statsId: savedStats.id,
+  },
+});
+
   } catch (error) {
     console.error("GitHub API error:", error);
 
@@ -75,3 +112,7 @@ export async function GET(request: NextRequest) {
     );
   }
 }
+import {
+  saveDeveloperStats,
+  type GitHubContributions,
+} from "@/lib/database/stats";
